@@ -102,6 +102,14 @@ for tool in pi omp droid; do
     echo ""
 done
 
+echo "🔍 Extracting from Antigravity CLI..."
+if python3 extract_agy.py 2>&1 | tee extracted_data/agy_extraction.log | grep -q "Total conversations: [1-9]"; then
+    found_tools+=("Antigravity CLI")
+else
+    not_found+=("Antigravity CLI")
+fi
+echo ""
+
 echo "🔍 Extracting from OpenClaw..."
 if python3 extract_openclaw.py 2>&1 | tee extracted_data/openclaw_extraction.log | grep -q "Total conversations: [1-9]"; then
     found_tools+=("OpenClaw")

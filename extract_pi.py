@@ -16,6 +16,8 @@ from pathlib import Path
 from datetime import datetime, timezone
 import os
 
+from extract_common import write_jsonl
+
 SKIP_ROLES = {'bashExecution', 'branchSummary', 'compactionSummary', 'custom'}
 
 
@@ -307,9 +309,7 @@ def run(tool_label, source, dir_names, env_var, output_prefix, all_branches=Fals
     output_dir.mkdir(exist_ok=True)
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     output_file = output_dir / f'{output_prefix}_conversations_{timestamp}.jsonl'
-    with open(output_file, 'w') as f:
-        for conv in all_conversations:
-            f.write(json.dumps(conv, ensure_ascii=False) + '\n')
+    write_jsonl(output_file, all_conversations)
 
     file_size = output_file.stat().st_size / 1024 / 1024
     print(f"✅ Saved to: {output_file}")

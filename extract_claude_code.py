@@ -13,6 +13,9 @@ import hashlib
 import platform
 import os
 
+from extract_common import write_jsonl
+
+
 def find_claude_installations():
     """Find all Claude Code installation directories"""
     system = platform.system()
@@ -274,9 +277,7 @@ def main():
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     output_file = output_dir / f'claude_code_conversations_{timestamp}.jsonl'
 
-    with open(output_file, 'w') as f:
-        for conv in all_conversations:
-            f.write(json.dumps(conv, ensure_ascii=False) + '\n')
+    write_jsonl(output_file, all_conversations)
 
     file_size = output_file.stat().st_size / 1024 / 1024
     print(f"✅ Saved to: {output_file}")

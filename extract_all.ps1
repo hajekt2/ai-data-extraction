@@ -135,6 +135,7 @@ $extractors = @(
     @{ Name = 'Pi'; Script = 'extract_pi.py'; Log = 'pi_extraction.log'; Pattern = 'Total conversations: [1-9]' },
     @{ Name = 'OMP'; Script = 'extract_omp.py'; Log = 'omp_extraction.log'; Pattern = 'Total conversations: [1-9]' },
     @{ Name = 'Droid'; Script = 'extract_droid.py'; Log = 'droid_extraction.log'; Pattern = 'Total conversations: [1-9]' },
+    @{ Name = 'Antigravity CLI'; Script = 'extract_agy.py'; Log = 'agy_extraction.log'; Pattern = 'Total conversations: [1-9]' },
     @{ Name = 'OpenClaw'; Script = 'extract_openclaw.py'; Log = 'openclaw_extraction.log'; Pattern = 'Total conversations: [1-9]' },
     @{ Name = 'Hermes'; Script = 'extract_hermes.py'; Log = 'hermes_extraction.log'; Pattern = 'Total conversations: [1-9]' }
 )

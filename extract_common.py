@@ -6,6 +6,19 @@ from datetime import datetime
 from pathlib import Path
 
 
+def write_jsonl(path, records):
+    """Write one JSON record per line, tolerating lone surrogates in the text.
+
+    Agent transcripts occasionally keep a lone surrogate escape, such as '\\udcc2'
+    from a mis-decoded byte. json.dumps carries it through, and strict UTF-8 encoding
+    then raises UnicodeEncodeError partway through the corpus file, so the run ends
+    with a silently truncated output. Replace the unencodable code unit instead.
+    """
+    with open(path, 'w', encoding='utf-8', errors='replace') as handle:
+        for record in records:
+            handle.write(json.dumps(record, ensure_ascii=False) + '\n')
+
+
 def _content_parts(content):
     """Return visible text, thinking text, tool calls, and non-text parts."""
     if isinstance(content, str):

@@ -137,6 +137,13 @@ Extracts from Hermes Agent
 - **Includes**: User/assistant messages, tool calls/results, reasoning metadata, model/session metadata, and project paths
 - **Excludes**: Authentication, the system-prompt registry, caches, and model indexes
 
+### 12. `extract_agy.py`
+Extracts from Antigravity CLI (`agy`, Google)
+- **Searches**: `~/.gemini/antigravity-cli` or `ANTIGRAVITY_HOME`
+- **Formats**: Rendered step transcripts (`brain/<id>/.system_generated/logs/transcript_full.jsonl`) plus the conversation index (`conversation_summaries.db`)
+- **Includes**: Prompts, model turns, thinking, tool calls and tool results, per-turn token usage, workspace path, title, project, and subagent parent links
+- **Excludes**: The per-conversation `.db` files (protobuf step payloads, about 15x larger) and image files, which are referenced by `media` URI only
+
 ## 🚀 Quick Start
 
 ### Installation
@@ -182,6 +189,9 @@ python3 extract_cursor_cli.py
 
 # Extract from OpenClaw
 python3 extract_openclaw.py
+
+# Extract from Antigravity CLI
+python3 extract_agy.py
 
 # Extract from Hermes
 python3 extract_hermes.py
@@ -306,6 +316,12 @@ Each script follows this pattern:
 - **Format**: SQLite `state.db` (`sessions`, `messages`), with legacy JSON/JSONL session files
 - **Location**: `~/.hermes/state.db`
 - **Structure**: Per-session rows with role, content, tool calls, tool results, and reasoning columns
+
+#### Antigravity CLI
+- **Format**: one SQLite file per conversation (`conversations/<conversation-id>.db`) for the tool itself, plus a rendered JSONL transcript per conversation for humans and tooling
+- **Location**: `~/.gemini/antigravity-cli/brain/<conversation-id>/.system_generated/logs/transcript_full.jsonl`, indexed by `~/.gemini/antigravity-cli/conversation_summaries.db`
+- **Structure**: one JSON object per step with `step_index`, `source`, `type` (`USER_INPUT`, `PLANNER_RESPONSE`, `GENERIC`, `SYSTEM_MESSAGE`, `CHECKPOINT`), `status`, `created_at`, `content`, `model`, `input_tokens`/`cache_read_tokens`/`output_tokens`, `thinking`, `tool_calls`, and `media`
+- **Why the transcript**: the `.db` stores steps as protobuf blobs and is about 15x larger; `transcript.jsonl` truncates long fields, so this extractor reads `transcript_full.jsonl`
 
 ## 🎓 Understanding the Data
 
