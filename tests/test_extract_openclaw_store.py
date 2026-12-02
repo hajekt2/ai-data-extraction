@@ -1,13 +1,36 @@
 import json
 import os
+import shutil
 import sqlite3
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-from compression import zstd
-
 import extract_openclaw
+
+
+def compress_zstd(data):
+    """Compress with whatever zstd support this interpreter has.
+
+    CI runs Python 3.12, where the standard library has no compression.zstd module;
+    the extractor itself falls back the same way, so the fixture does too.
+    """
+    try:
+        from compression import zstd as stdlib_zstd  # Python 3.14+
+        return stdlib_zstd.compress(data)
+    except ImportError:
+        pass
+    try:
+        import zstandard
+        return zstandard.ZstdCompressor().compress(data)
+    except ImportError:
+        pass
+    zstd = shutil.which('zstd')
+    if not zstd:
+        raise unittest.SkipTest('no zstd implementation available')
+    return subprocess.run([zstd, '-q', '-c'], input=data, stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL, check=True).stdout
 
 SESSION_ID = '4e48fccb-3984-4031-8551-f243ca1f4fa4'
 ARCHIVE_ONLY_ID = '03ed27f1-ab5e-4697-9523-7d3e9c832d76'
@@ -51,7 +74,7 @@ def build_store(root):
     db = _connect(agent / 'agent' / 'openclaw-agent.sqlite')
     db.execute('CREATE TABLE transcript_events (session_id TEXT, seq INTEGER, '
                'event_json TEXT, event_zstd BLOB, created_at INTEGER, message_role TEXT)')
-    zipped = zstd.compress(json.dumps(ASSISTANT_EVENT).encode())
+    zipped = compress_zstd(json.dumps(ASSISTANT_EVENT).encode())
     rows = [
         (SESSION_ID, 0, json.dumps(SESSION_EVENT), None),
         (SESSION_ID, 1, json.dumps(USER_EVENT), None),
