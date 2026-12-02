@@ -125,10 +125,10 @@ extractor in `extract_cursor.py` does not cover)
 
 ### 10. `extract_openclaw.py`
 Extracts from OpenClaw agent sessions
-- **Searches**: `~/.openclaw/agents/*/sessions/` or `OPENCLAW_HOME`
-- **Formats**: JSONL session event files
-- **Includes**: Per-agent conversations, thinking blocks, tool calls/results, lifecycle metadata, and workspace paths
-- **Excludes**: Derived `.trajectory.jsonl` files, memory indexes, caches, credentials, and internal databases
+- **Searches**: `~/.openclaw/agents/<agent>/agent/openclaw-agent.sqlite`, then `agents/<agent>/sessions/` and `agents/<agent>/session-sqlite-import-archive/`, or `OPENCLAW_HOME`
+- **Formats**: SQLite transcript store (`transcript_events`, plain or zstd-compressed event JSON) plus JSONL session events and their `.jsonl.reset` / `.jsonl.deleted` / `.zst` variants
+- **Includes**: Per-agent conversations, thinking blocks, tool calls/results, per-turn token usage and cost, session channel metadata, lifecycle metadata, and workspace paths
+- **Excludes**: Derived `.trajectory.jsonl` files, memory indexes, caches, credentials, and the vector index
 
 ### 11. `extract_hermes.py`
 Extracts from Hermes Agent
@@ -308,9 +308,9 @@ Each script follows this pattern:
 - **Structure**: VSCode extension data format
 
 #### OpenClaw
-- **Format**: JSONL event stream, one event per line
-- **Location**: `~/.openclaw/agents/<agentId>/sessions/<sessionId>.jsonl`
-- **Structure**: `session.started` / `session.ended` lifecycle events plus message events carrying text, thinking, `toolCall` and `toolResult` payloads
+- **Format**: SQLite per-agent store, one row per event in `transcript_events` (`event_json` or zstd `event_zstd`); older builds wrote one JSONL file per session
+- **Location**: `~/.openclaw/agents/<agentId>/agent/openclaw-agent.sqlite`, with leftovers in `agents/<agentId>/sessions/` and imported copies in `agents/<agentId>/session-sqlite-import-archive/`
+- **Structure**: `session` / `session.started` / `session.ended` lifecycle events plus message events carrying text, thinking, `toolCall` and `toolResult` payloads and per-turn `usage`. `session_windows` adds the session key, channel and model; `conversations` adds the channel label. Records keep `agents/<agentId>/sessions/<sessionId>.jsonl` in `source_file` for a stable corpus key and report `stored_in` / `stored_path` for the real origin
 
 #### Hermes
 - **Format**: SQLite `state.db` (`sessions`, `messages`), with legacy JSON/JSONL session files
